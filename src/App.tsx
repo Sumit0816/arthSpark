@@ -20,7 +20,8 @@ import {
   Check,
   Calculator,
   ChevronRight,
-  Star
+  Star,
+  Database
 } from 'lucide-react'
 import './App.css'
 import logoImg from './assets/arthSpark.png'
@@ -129,6 +130,36 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
   const [selectedService, setSelectedService] = useState<Service | null>(null)
+
+  // Privacy & Terms Modal states
+  const [privacyModalOpen, setPrivacyModalOpen] = useState(false)
+  const [termsModalOpen, setTermsModalOpen] = useState(false)
+
+  // 3D tilt animation states for hero visual
+  const [tilt, setTilt] = useState({ x: 0, y: 0 })
+  const [isHovered, setIsHovered] = useState(false)
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const card = e.currentTarget
+    const rect = card.getBoundingClientRect()
+    const x = e.clientX - rect.left - rect.width / 2
+    const y = e.clientY - rect.top - rect.height / 2
+    
+    // Calculate tilt angles based on cursor offset
+    const tiltX = -(y / (rect.height / 2)) * 12
+    const tiltY = (x / (rect.width / 2)) * 12
+    
+    setTilt({ x: tiltX, y: tiltY })
+  }
+
+  const handleMouseEnter = () => {
+    setIsHovered(true)
+  }
+
+  const handleMouseLeave = () => {
+    setIsHovered(false)
+    setTilt({ x: 0, y: 0 })
+  }
 
   // Estimator States
   const [estService, setEstService] = useState<string>(SERVICES_DATA[0].id)
@@ -253,7 +284,21 @@ export default function App() {
     if (!validateForm()) return
 
     setIsSubmitting(true)
-    // Simulate API call to send lead details
+
+    // Construct the mailto redirect to get client submissions directly in inbox
+    const subject = encodeURIComponent(`Project Inquiry: ${formData.service} from ${formData.name}`);
+    const body = encodeURIComponent(
+      `Name: ${formData.name}\n` +
+      `Email: ${formData.email}\n` +
+      `Phone: ${formData.phone}\n` +
+      `Service: ${formData.service}\n\n` +
+      `Message:\n${formData.message}`
+    );
+
+    // Redirect user to standard mail client populated with lead information
+    window.location.href = `mailto:supportarthspark@gmail.com?subject=${subject}&body=${body}`;
+
+    // Simulate API call transition to success checkmark display state
     setTimeout(() => {
       setIsSubmitting(false)
       setIsSubmitted(true)
@@ -393,7 +438,6 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="main-content">
-        {/* Hero Section */}
         <section id="home" className="hero-section">
           <div className="hero-grid">
             <div className="hero-text">
@@ -432,42 +476,70 @@ export default function App() {
               </div>
             </div>
 
-            {/* Visual Hero Mockup Card */}
             <div className="hero-visual">
-              <div className="hero-cube-container float-animation">
-                <div className="cube-header">
-                  <div className="cube-dots">
-                    <span className="cube-dot"></span>
-                    <span className="cube-dot"></span>
-                    <span className="cube-dot"></span>
-                  </div>
-                  <span className="cube-badge">arth-spark-v1.0.ts</span>
+              <div className="float-animation" style={{ position: 'relative' }}>
+                {/* Rotating Halos Behind Cube */}
+                <div className="hero-spinner-bg">
+                  <svg className="w-full h-full spin-slow" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="1">
+                    <circle cx="100" cy="100" r="90" strokeDasharray="6 12" />
+                    <circle cx="100" cy="100" r="70" strokeDasharray="2 8" className="spin-reverse" />
+                  </svg>
                 </div>
-                <div className="cube-body">
-                  <div className="cube-code-line w-full accent"></div>
-                  <div className="cube-code-line w-3-4"></div>
-                  <div className="cube-code-line w-2-3"></div>
-                  <div className="cube-code-line w-1-2 accent"></div>
-                  <div className="cube-code-line w-full"></div>
-                </div>
-                <div className="cube-footer">
-                  <div className="cube-pulse-indicator">
-                    <span className="w-2.5 h-2.5 rounded-full bg-orange-500 animate-ping"></span>
-                    <span>System Active</span>
+
+                <div 
+                  className="hero-cube-container"
+                  onMouseMove={handleMouseMove}
+                  onMouseEnter={handleMouseEnter}
+                  onMouseLeave={handleMouseLeave}
+                  style={{
+                    transform: isHovered 
+                      ? `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale3d(1.05, 1.05, 1.05)` 
+                      : 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)',
+                    transition: isHovered ? 'none' : 'transform 0.5s ease',
+                    transformStyle: 'preserve-3d'
+                  }}
+                >
+                  <div className="cube-header">
+                    <div className="cube-dots">
+                      <span className="cube-dot"></span>
+                      <span className="cube-dot"></span>
+                      <span className="cube-dot"></span>
+                    </div>
+                    <span className="cube-badge">arth-spark-v1.0.ts</span>
                   </div>
-                </div>
-                {/* Floating Micro-Cards */}
-                <div className="floating-card-1 float-animation" style={{ animationDelay: '-1.5s' }}>
-                  <div className="floating-icon">
-                    <Cpu className="w-4 h-4" />
+                  <div className="cube-body">
+                    <div className="code-editor-sim">
+                      <div className="code-line-sim"><span className="code-keyword">const</span> <span className="code-func">spark</span> = <span className="code-string">&quot;active&quot;</span>;</div>
+                      <div className="code-line-sim"><span className="code-keyword">function</span> <span className="code-func">optimize</span>() &#123;</div>
+                      <div className="code-line-sim-indent"><span className="code-keyword">return</span> AI.<span className="code-func">accelerate</span>();</div>
+                      <div className="code-line-sim">&#125;</div>
+                      <div className="code-line-sim"><span className="code-func">optimize</span>();</div>
+                    </div>
                   </div>
-                  <span>AI Engine Live</span>
-                </div>
-                <div className="floating-card-2 float-animation" style={{ animationDelay: '-3s' }}>
-                  <div className="floating-icon">
-                    <Globe className="w-4 h-4" />
+                  <div className="cube-footer">
+                    <div className="cube-pulse-indicator">
+                      <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-ping"></span>
+                      <span>System Active</span>
+                    </div>
                   </div>
-                  <span>Web App Ready</span>
+                  <div className="floating-card-1">
+                    <div className="floating-icon">
+                      <Cpu className="w-4 h-4" />
+                    </div>
+                    <span>AI Engine Live</span>
+                  </div>
+                  <div className="floating-card-2">
+                    <div className="floating-icon">
+                      <Globe className="w-4 h-4" />
+                    </div>
+                    <span>Web App Ready</span>
+                  </div>
+                  <div className="floating-card-3">
+                    <div className="floating-icon">
+                      <Database className="w-4 h-4" />
+                    </div>
+                    <span>Cloud DB Synced</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -802,7 +874,7 @@ export default function App() {
                     <div>
                       <span className="contact-label">Send Email</span>
                       <div className="contact-value">
-                        <a href="mailto:arthSpark09@gmail.com">arthSpark09@gmail.com</a>
+                        <a href="mailto:supportarthspark@gmail.com">supportarthspark@gmail.com</a>
                       </div>
                     </div>
                   </div>
@@ -848,6 +920,11 @@ export default function App() {
                       <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
                       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                       <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                    </svg>
+                  </a>
+                  <a href="https://wa.me/917978895193" target="_blank" rel="noreferrer" className="social-circle-btn" aria-label="WhatsApp">
+                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.458 5.704 1.459h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
                     </svg>
                   </a>
                 </div>
@@ -1013,8 +1090,8 @@ export default function App() {
             <ul className="footer-links">
               <li className="footer-link">
                 Email:{' '}
-                <a href="mailto:arthSpark09@gmail.com" className="text-gradient-spark">
-                  arthSpark09@gmail.com
+                <a href="mailto:supportarthspark@gmail.com" className="text-gradient-spark">
+                  supportarthspark@gmail.com
                 </a>
               </li>
               <li className="footer-link">
@@ -1031,8 +1108,8 @@ export default function App() {
         <div className="footer-bottom">
           <span>&copy; {new Date().getFullYear()} Arth Spark Pvt Ltd. All rights reserved.</span>
           <span style={{ display: 'flex', gap: '20px' }}>
-            <a href="#home">Privacy Policy</a>
-            <a href="#home">Terms of Service</a>
+            <button onClick={() => setPrivacyModalOpen(true)} className="footer-modal-link">Privacy Policy</button>
+            <button onClick={() => setTermsModalOpen(true)} className="footer-modal-link">Terms of Service</button>
           </span>
         </div>
       </footer>
@@ -1110,6 +1187,119 @@ export default function App() {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Privacy Policy Modal */}
+      <div className={`modal-overlay ${privacyModalOpen ? 'open' : ''}`} onClick={() => setPrivacyModalOpen(false)}>
+        <div className="modal-content legal-modal-content" onClick={(e) => e.stopPropagation()}>
+          <button className="modal-close-btn" onClick={() => setPrivacyModalOpen(false)} aria-label="Close">
+            <X className="w-5 h-5" />
+          </button>
+          <div className="legal-document">
+            <h1>Privacy Policy &amp; Data Protection Agreement</h1>
+            <p className="legal-date">Effective Date: July 14, 2026</p>
+            <div className="legal-banner">
+              At ArthSpark (<a href="https://arth-spark.vercel.app/" target="_blank" rel="noreferrer">https://arth-spark.vercel.app/</a>), accessible from our platform, one of our main priorities is the privacy of our clients and visitors. This Privacy Policy document contains types of information that is collected and recorded by ArthSpark and how we use, safeguard, and protect it.
+            </div>
+            
+            <h2>1. Information We Collect</h2>
+            <p>In order to provide our digital development, design, and consultancy services, we may collect personal and business-related information from you when you interact with our website or engage in a project with us. This includes:</p>
+            <ul>
+              <li><strong>Personal Identity Data</strong>: Full name, email address, contact number, and professional designation.</li>
+              <li><strong>Business &amp; Project Data</strong>: Company name, website URL, project briefs, brand guidelines, content assets, intellectual property, and database requirements.</li>
+              <li><strong>Credentials &amp; Access</strong>: Temporary credentials for servers, hosting providers, domains, or APIs necessary exclusively for project deployment.</li>
+            </ul>
+
+            <h2>2. How We Use Your Information</h2>
+            <p>ArthSpark utilizes the collected data strictly to fulfill professional obligations and enhance user experience. We use your data to:</p>
+            <ul>
+              <li>Commence, manage, execute, and deliver your development or creative projects.</li>
+              <li>Communicate project updates, milestones, invoices, and technical support requests.</li>
+              <li>Analyze website traffic and usage trends to optimize our platform's performance.</li>
+              <li>Prevent fraudulent activities, security breaches, and unauthorized access.</li>
+            </ul>
+
+            <h2>3. Confidentiality &amp; Project Security</h2>
+            <p>We treat your business models, project concepts, proprietary code, and strategic digital information with the highest level of professional secrecy.</p>
+            <ul>
+              <li><strong>Non-Disclosure Commitment</strong>: ArthSpark guarantees that no proprietary information, source code, or internal business mechanics shared during the project will be disclosed to any third parties without your explicit written consent.</li>
+              <li><strong>Credential Hygiene</strong>: All temporary passwords, API tokens, and server accesses provided to our engineers are securely deleted or handed back instantly upon project completion and delivery.</li>
+            </ul>
+
+            <h2>4. Data Retention Policy</h2>
+            <p>We retain personal information and project source codes only for as long as necessary to provide support services or satisfy legal, accounting, or regulatory requirements. Clients have the right to request the complete deletion of their staging backups from our local development environments once final payments are cleared and handovers are finalized.</p>
+
+            <h2>5. Third-Party Services &amp; Hosting</h2>
+            <p>Our website is hosted on Vercel (<a href="https://arth-spark.vercel.app/" target="_blank" rel="noreferrer">https://arth-spark.vercel.app/</a>), and we may utilize reliable third-party tools for communication, analytical purposes, or invoice processing. These platforms have their own independent privacy policies. ArthSpark does not sell, rent, trade, or distribute client contact data or personal identity details to external marketing agencies.</p>
+
+            <h2>6. Client Rights &amp; Data Control</h2>
+            <p>You reserve full authority over your data. You have the right to request access to the personal data we hold about you, request corrections to inaccurate information, or ask for data restriction/deletion under reasonable compliance terms.</p>
+
+            <h2>7. Changes to This Privacy Policy</h2>
+            <p>ArthSpark reserves the right to update or modify this Privacy Policy at any time to align with changing digital regulations or standard operational upgrades. We encourage clients to review this page periodically to remain informed about how we shield their data.</p>
+
+            <div className="legal-footer">
+              If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact our data protection desk via our official website: <a href="https://arth-spark.vercel.app/" target="_blank" rel="noreferrer">https://arth-spark.vercel.app/</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Terms of Service Modal */}
+      <div className={`modal-overlay ${termsModalOpen ? 'open' : ''}`} onClick={() => setTermsModalOpen(false)}>
+        <div className="modal-content legal-modal-content" onClick={(e) => e.stopPropagation()}>
+          <button className="modal-close-btn" onClick={() => setTermsModalOpen(false)} aria-label="Close">
+            <X className="w-5 h-5" />
+          </button>
+          <div className="legal-document">
+            <h1>Terms of Service &amp; Project Engagement Guidelines</h1>
+            <p className="legal-date">Effective Date: July 14, 2026</p>
+            <div className="legal-banner">
+              Welcome to ArthSpark (<a href="https://arth-spark.vercel.app/" target="_blank" rel="noreferrer">https://arth-spark.vercel.app/</a>). These Terms of Service govern the professional relationship, financial commitments, and project delivery terms between ArthSpark (&quot;Company&quot;, &quot;We&quot;, &quot;Us&quot;) and our Clients (&quot;Client&quot;, &quot;You&quot;). By initiating a project with us, you explicitly agree to the terms outlined below.
+            </div>
+
+            <h2>1. Project Initiation &amp; Advance Payment</h2>
+            <p>To ensure resource allocation, scheduling, and timely commencement of any development or creative workflow, ArthSpark requires a mandatory commitment fee.</p>
+            <ul>
+              <li><strong>Advance Requirement</strong>: A non-refundable advance payment equivalent to <strong>30% of the total estimated project value</strong> must be cleared prior to the commencement of any discovery, design, or engineering work.</li>
+              <li><strong>Kick-off Timeline</strong>: The official project timeline and delivery schedule will only begin once the 30% advance payment has been successfully processed and verified in our accounts.</li>
+            </ul>
+
+            <h2>2. Milestone &amp; Installment-Based Payments (For High-Value Projects)</h2>
+            <p>ArthSpark understands that comprehensive digital products and enterprise-grade software solutions involve substantial financial investments. To ease capital management for our clients, we offer structured payment plans for high-budget projects:</p>
+            <ul>
+              <li><strong>Eligibility</strong>: Projects exceeding standard budget thresholds may qualify for a multi-stage installment plan, subject to prior mutual agreement during the contract signing phase.</li>
+              <li><strong>Structured Progression</strong>: The remaining 70% of the project cost can be broken down into structured installments tied directly to verifiable project milestones (e.g., Wireframe Approval, Beta Release, User Acceptance Testing).</li>
+              <li><strong>Interim Deadlines</strong>: Each milestone payment must be cleared within 5 business days of reaching the respective milestone. Failure to do so may result in an immediate pause in project development.</li>
+            </ul>
+
+            <h2>3. Final Delivery &amp; Clearance of Outstanding Balance</h2>
+            <p>We take pride in engineering high-quality digital solutions and guarantee full compliance with agreed project specifications. However, the final transfer of ownership and deployment is strictly contingent on full financial clearance.</p>
+            <ul>
+              <li><strong>Strict No-Clearance, No-Delivery Policy</strong>: The final deliverables, source code, server credentials, live deployment, and domain transfers will absolutely <strong>not be released</strong> to the client until the remaining balance is paid in full.</li>
+              <li><strong>Pre-Delivery Review</strong>: Clients will be provided a secure staging, preview, or demonstration link to thoroughly review the completed project and verify that all requirements have been met.</li>
+              <li><strong>Final Invoicing</strong>: Upon client approval of the preview version, the final invoice will be generated. Once the payment reflects in our accounts, the fully functional project files and live deployment assets will be formally handed over.</li>
+            </ul>
+
+            <div className="legal-notice-box">
+              <strong>IMPORTANT LEGAL NOTICE REGARDING PROJECT SUSPENSION</strong>
+              <p>If the final balance or any agreed milestone installment remains unpaid for more than 30 calendar days from the date of invoicing, ArthSpark reserves the right to terminate the agreement, withhold all deliverables indefinitely, and charge a late re-initiation fee should the client wish to resume the project at a later date.</p>
+            </div>
+
+            <h2>4. Client Responsibilities &amp; Content Provision</h2>
+            <p>Timely delivery of the project relies heavily on active collaboration. The Client agrees to provide all necessary business information, assets, text copy, images, brand guidelines, and API access permissions required for development. Delays in providing these materials will result in a corresponding extension of the final delivery deadlines.</p>
+
+            <h2>5. Scope Changes &amp; Revisions</h2>
+            <p>Any modifications, additional feature requests, or major design shifts requested after the project scope document has been approved will be treated as a &quot;Change Order.&quot; These requests will be evaluated independently and billed as a separate cost added to the final invoice, or factored into an adjusted milestone plan.</p>
+
+            <h2>6. Intellectual Property Rights</h2>
+            <p>All intellectual property rights, source code, and design assets created during the project remain the exclusive property of ArthSpark until all outstanding financial liabilities are cleared by the client. Upon receiving 100% full and final payment, complete ownership and intellectual property rights will be fully transferred to the Client.</p>
+
+            <div className="legal-footer">
+              For any questions regarding these terms, payment schedules, or custom contract formulations, please reach out to the ArthSpark management team via our official channel: <a href="https://arth-spark.vercel.app/" target="_blank" rel="noreferrer">https://arth-spark.vercel.app/</a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   )
