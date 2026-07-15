@@ -1,5 +1,11 @@
 /* App layout and components styling */
 
+.app-container {
+  position: relative;
+  width: 100%;
+  overflow-x: hidden;
+}
+
 /* Decorative background glows */
 .glow-bg {
   position: absolute;
@@ -105,10 +111,20 @@
   width: 100%;
 }
 
+.header-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
 .nav-actions {
   display: flex;
   align-items: center;
   gap: 20px;
+}
+
+.mobile-drawer-cta {
+  display: none;
 }
 
 .theme-toggle-btn {
@@ -1472,37 +1488,54 @@
   .header {
     padding: 0 20px;
   }
+  .logo-container {
+    margin-right: auto;
+  }
   .nav-menu {
-    display: none; /* Hide standard nav, let's implement a mobile overlay toggle, or simplify */
+    display: none;
+  }
+  .header-right-actions {
+    gap: 12px;
   }
   .mobile-toggle {
     display: block;
     cursor: pointer;
   }
   .nav-actions {
+    display: flex;
+  }
+  .nav-actions .cta-header-btn {
     display: none;
   }
   .mobile-menu-open .nav-menu {
     display: flex;
     flex-direction: column;
-    position: fixed;
-    top: 80px;
+    position: absolute;
+    top: 100%;
     left: 0;
     width: 100%;
     background: var(--bg-secondary);
     border-bottom: 1px solid var(--border-color);
     padding: 30px;
     gap: 20px;
-    align-items: flex-start;
+    align-items: stretch;
     box-shadow: var(--shadow-lg);
+    max-height: calc(100vh - 100%);
+    overflow-y: auto;
+  }
+  .mobile-drawer-cta {
+    display: block;
+    margin-top: 10px;
+    width: 100%;
+  }
+  .mobile-cta-btn {
+    display: block;
+    text-align: center;
+    width: 100%;
+    padding: 14px 0;
   }
   .mobile-menu-open .nav-actions {
-    display: flex;
-    position: fixed;
-    top: 310px;
-    left: 30px;
-    gap: 15px;
-    align-items: center;
+    display: none; /* Already showing in header, no need to duplicate */
   }
   .hero-title {
     font-size: 2.5rem;
@@ -1529,6 +1562,59 @@
   }
   .modal-cta-group {
     flex-direction: column;
+  }
+
+  /* Paddings and Card Layouts optimizations for mobile responsiveness */
+  .section {
+    padding: 60px 4% 50px;
+  }
+  .estimator-card {
+    padding: 30px 20px;
+    border-radius: 20px;
+  }
+  .estimator-results {
+    padding: 24px;
+  }
+  .contact-info-card {
+    padding: 25px;
+  }
+  .contact-form-card {
+    padding: 25px;
+  }
+  .testimonials-grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+
+  /* Hero visual modifications for tablets and mobile screens (<= 768px) */
+  .floating-card-1, .floating-card-2, .floating-card-3 {
+    display: none !important; /* Hide floating cards to avoid horizontal overflow on all touch/mobile/tablet screens */
+  }
+  .hero-cube-container {
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    aspect-ratio: 1;
+    padding: 30px;
+  }
+  .hero-spinner-bg {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  /* Additional fine-tuning for smaller screens (<= 480px) */
+  @media (max-width: 480px) {
+    .hero-cube-container {
+      max-width: 260px;
+      padding: 20px;
+    }
+    .hero-spinner-bg {
+      max-width: 240px;
+    }
+    .results-price-range {
+      font-size: 2.2rem;
+    }
   }
 }
 

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import './App.css'
 import logoImg from './assets/arthSpark.png'
+import emailjs from "@emailjs/browser";
 
 interface Service {
   id: string
@@ -144,11 +145,11 @@ export default function App() {
     const rect = card.getBoundingClientRect()
     const x = e.clientX - rect.left - rect.width / 2
     const y = e.clientY - rect.top - rect.height / 2
-    
+
     // Calculate tilt angles based on cursor offset
     const tiltX = -(y / (rect.height / 2)) * 12
     const tiltY = (x / (rect.width / 2)) * 12
-    
+
     setTilt({ x: tiltX, y: tiltY })
   }
 
@@ -279,39 +280,81 @@ export default function App() {
     }
   }
 
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!validateForm()) return
+  // const handleFormSubmit = (e: React.FormEvent) => {
+  //   e.preventDefault()
+  //   if (!validateForm()) return
 
-    setIsSubmitting(true)
+  //   setIsSubmitting(true)
 
-    // Construct the mailto redirect to get client submissions directly in inbox
-    const subject = encodeURIComponent(`Project Inquiry: ${formData.service} from ${formData.name}`);
-    const body = encodeURIComponent(
-      `Name: ${formData.name}\n` +
-      `Email: ${formData.email}\n` +
-      `Phone: ${formData.phone}\n` +
-      `Service: ${formData.service}\n\n` +
-      `Message:\n${formData.message}`
+  //   // Construct the mailto redirect to get client submissions directly in inbox
+  //   const subject = encodeURIComponent(`Project Inquiry: ${formData.service} from ${formData.name}`);
+  //   const body = encodeURIComponent(
+  //     `Name: ${formData.name}\n` +
+  //     `Email: ${formData.email}\n` +
+  //     `Phone: ${formData.phone}\n` +
+  //     `Service: ${formData.service}\n\n` +
+  //     `Message:\n${formData.message}`
+  //   );
+
+  //   // Redirect user to standard mail client populated with lead information
+  //   window.location.href = `mailto:supportarthspark@gmail.com?subject=${subject}&body=${body}`;
+
+  //   // Simulate API call transition to success checkmark display state
+  //   setTimeout(() => {
+  //     setIsSubmitting(false)
+  //     setIsSubmitted(true)
+  //     // Reset form
+  //     setFormData({
+  //       name: '',
+  //       email: '',
+  //       phone: '',
+  //       service: 'General Query',
+  //       message: ''
+  //     })
+  //   }, 1500)
+  // }
+
+  const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+  const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+  const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  if (!validateForm()) return;
+
+  setIsSubmitting(true);
+
+  try {
+    await emailjs.send(
+      serviceId,
+      templateId,
+      {
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        service: formData.service,
+        message: formData.message,
+      },
+      publicKey
     );
 
-    // Redirect user to standard mail client populated with lead information
-    window.location.href = `mailto:supportarthspark@gmail.com?subject=${subject}&body=${body}`;
+    setIsSubmitted(true);
 
-    // Simulate API call transition to success checkmark display state
-    setTimeout(() => {
-      setIsSubmitting(false)
-      setIsSubmitted(true)
-      // Reset form
-      setFormData({
-        name: '',
-        email: '',
-        phone: '',
-        service: 'General Query',
-        message: ''
-      })
-    }, 1500)
+    setFormData({
+      name: "",
+      email: "",
+      phone: "",
+      service: "General Query",
+      message: "",
+    });
+  } catch (error) {
+    console.error("EmailJS Error:", error);
+    alert("Failed to send message. Please try again.");
+  } finally {
+    setIsSubmitting(false);
   }
+};
 
   const renderServiceIcon = (iconName: string) => {
     const props = { className: 'w-7 h-7' }
@@ -353,7 +396,7 @@ export default function App() {
   }
 
   return (
-    <div className={`relative ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
+    <div className={`relative app-container ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
       {/* Background Shapes */}
       <div className="glow-bg" style={{ top: '10%', left: '5%' }}></div>
       <div className="glow-bg-orange" style={{ top: '35%', right: '10%' }}></div>
@@ -411,29 +454,42 @@ export default function App() {
           >
             Contact Us
           </a>
+          
+          {/* Mobile-only Menu CTA */}
+          <div className="mobile-drawer-cta">
+            <a
+              href="#contact"
+              className="cta-header-btn mobile-cta-btn"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Get In Touch
+            </a>
+          </div>
         </nav>
 
-        <div className="nav-actions">
-          <button
-            onClick={toggleTheme}
-            className="theme-toggle-btn"
-            aria-label="Toggle theme"
-          >
-            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-          </button>
-          <a href="#contact" className="cta-header-btn">
-            Get In Touch
-          </a>
-        </div>
+        <div className="header-right-actions">
+          <div className="nav-actions">
+            <button
+              onClick={toggleTheme}
+              className="theme-toggle-btn"
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
+            <a href="#contact" className="cta-header-btn">
+              Get In Touch
+            </a>
+          </div>
 
-        {/* Mobile Toggle Button */}
-        <button
-          className="mobile-toggle"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label="Toggle mobile menu"
-        >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
+          {/* Mobile Toggle Button */}
+          <button
+            className="mobile-toggle"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle mobile menu"
+          >
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
       </header>
 
       {/* Main Content Area */}
@@ -657,23 +713,17 @@ export default function App() {
                 {/* Estimate Result Display */}
                 <div className="estimator-results">
                   <div>
-                    <span className="results-header">Estimated Budget Range</span>
-                    <div className="results-price-range">
-                      ${estimate.minCostUSD.toLocaleString()} - ${estimate.maxCostUSD.toLocaleString()}
-                    </div>
-                    <div className="text-muted" style={{ fontSize: '0.9rem', marginBottom: '10px' }}>
-                      Approx. ₹{estimate.minCostINR.toLocaleString()} - ₹{estimate.maxCostINR.toLocaleString()}
-                    </div>
-                    <div className="results-timeline">
-                      Timeline: {estimate.duration}
+                    <span className="results-header">Estimated Timeline</span>
+                    <div className="results-price-range" style={{ fontSize: '2.5rem', marginTop: '10px' }}>
+                      {estimate.duration}
                     </div>
                   </div>
 
                   <div className="results-details">
                     <div className="results-detail-row">
-                      <span className="detail-row-label">Base Technology Factor</span>
+                      <span className="detail-row-label">Service Area</span>
                       <span className="detail-row-val">
-                        {SERVICES_DATA.find((s) => s.id === estService)?.baseFactor.toFixed(1)}x
+                        {SERVICES_DATA.find((s) => s.id === estService)?.title}
                       </span>
                     </div>
                     <div className="results-detail-row">
@@ -694,7 +744,7 @@ export default function App() {
                       className="btn-primary w-full justify-center"
                       onClick={handleEstCTA}
                     >
-                      Lock In This Rate <ArrowRight className="w-4 h-4" />
+                      Request Custom Quote <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
